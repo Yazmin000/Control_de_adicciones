@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tu Porqué — Antes de Empezar</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background-image:
+                linear-gradient(rgba(15, 23, 42, 0.50), rgba(15, 23, 42, 0.50)),
+                url("{{ url_for('static', filename='img/img_catalogo_de_fondo.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #0f172a;
+            padding: 30px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 16px 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+            margin-bottom: 20px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .topbar h1 {
+            font-size: 20px;
+            color: #0f172a;
+        }
+
+        .btn-logout {
+            background-color: #ef4444;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-logout:hover {
+            background-color: #dc2626;
+        }
+
+        .alert {
+            background-color: rgba(254, 243, 199, 0.92);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            color: #92400e;
+            border: 1px solid #fde68a;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 26px;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card h2 {
+            font-size: 22px;
+            color: #0f172a;
+        }
+
+        .card p {
+            font-size: 14.5px;
+            color: #475569;
+            line-height: 1.55;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .field label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .field textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+            color: #0f172a;
+            background-color: rgba(248, 250, 252, 0.90);
+            resize: vertical;
+        }
+
+        .field textarea:focus {
+            outline: none;
+            border-color: #6b1d2f;
+            background-color: rgba(255, 255, 255, 0.98);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+
+        .btn-primary {
+            padding: 11px 22px;
+            background-color: #6b1d2f;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #4e1321;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <h1>Antes de entrar al catálogo</h1>
+            <a href="{{ url_for('auth.logout') }}" class="btn-logout">Cerrar sesión</a>
+        </div>
+
+        {% with mensajes = get_flashed_messages() %}
+            {% if mensajes %}
+                {% for msg in mensajes %}
+                    <div class="alert">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h2>¿Por qué quieres dejar tu adicción?</h2>
+            <p>
+                Este apartado es solo para tu primer ingreso. Escribe en este cuadrito tu razón principal para dejar
+                tu adicción y comenzar tu proceso; después pasarás al catálogo.
+            </p>
+
+            <form action="{{ url_for('adicciones.por_que_adiccion') }}" method="POST">
+                <div class="field">
+                    <label for="motivo_inicio">Escribe aquí tu porqué</label>
+                    <textarea
+                        id="motivo_inicio"
+                        name="motivo_inicio"
+                        required
+                        placeholder="Ej. Quiero recuperar mi salud, tener paz mental, ahorrar dinero o estar mejor para mí..."
+                    ></textarea>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn-primary">Guardar y continuar al catálogo &rarr;</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Registro de Adicciones</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image:
+                linear-gradient(135deg, rgba(30, 41, 59, 0.45), rgba(15, 23, 42, 0.55)),
+                url("{{ url_for('static', filename='img/imgfondo.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            padding: 20px;
+        }
+
+        .login-card {
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            width: 100%;
+            max-width: 380px;
+            padding: 32px 28px;
+            border-radius: 14px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .login-header h2 {
+            color: #0f172a;
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .login-header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .alert {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #0f172a;
+            background-color: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .password-wrapper input {
+            padding-right: 54px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #6b1d2f;
+            box-shadow: 0 0 0 3px rgba(107, 29, 47, 0.16);
+        }
+
+        .btn-toggle-pass {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            padding: 4px 6px;
+        }
+
+        .btn-toggle-pass:hover {
+            color: #6b1d2f;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background-color: #6b1d2f;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn-login:hover {
+            background-color: #4e1321;
+        }
+
+        .btn-login:active {
+            transform: scale(0.99);
+        }
+
+        .register-link {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .register-link a {
+            color: #6b1d2f;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .register-link a:hover {
+            color: #4e1321;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-header">
+            <h2>Iniciar Sesión</h2>
+            <p>Acceso de usuario al sistema</p>
+        </div>
+
+        {% with mensajes = get_flashed_messages() %}
+            {% if mensajes %}
+                {% for msg in mensajes %}
+                    <div class="alert">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('auth.login') }}" method="POST">
+            <div class="form-group">
+                <label for="correo">Correo electrónico</label>
+                <input type="email" id="correo" name="correo" placeholder="correo@ejemplo.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="contrasena">Contraseña</label>
+                <div class="password-wrapper">
+                    <input type="password" id="contrasena" name="contrasena" placeholder="••••••••" required>
+                    <button type="button" class="btn-toggle-pass" onclick="togglePass('contrasena', this)" aria-label="Mostrar u ocultar contraseña">
+                        Ver
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login">Entrar</button>
+        </form>
+
+        <div class="register-link">
+            ¿No tienes cuenta? <a href="{{ url_for('auth.registro') }}">Regístrate aquí</a>
+        </div>
+    </div>
+
+    <script>
+    function togglePass(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        if (input.type === 'password') {
+            input.type = 'text';
+            btn.textContent = 'Ocultar';
+        } else {
+            input.type = 'password';
+            btn.textContent = 'Ver';
+        }
+    }
+    </script>
+</body>
+</html>

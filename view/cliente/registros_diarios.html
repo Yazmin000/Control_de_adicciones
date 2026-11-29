@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Diario — Bitácora</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-image:
+                linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.45)),
+                url("{{ url_for('static', filename='img/img_bitacora_de_fondo.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #0f172a;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #ffffff;
+            padding: 18px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .topbar h1 {
+            font-size: 22px;
+            color: #0f172a;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-back {
+            background-color: #6b1d2f;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-back:hover {
+            background-color: #4e1321;
+        }
+
+        .btn-logout {
+            background-color: #ef4444;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-logout:hover {
+            background-color: #dc2626;
+        }
+
+        .alert {
+            background-color: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .card {
+            background-color: #ffffff;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field--full {
+            grid-column: 1 / -1;
+        }
+
+        .field label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .field select,
+        .field input,
+        .field textarea {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        .field textarea {
+            resize: vertical;
+            min-height: 76px;
+        }
+
+        .field select:focus,
+        .field input:focus,
+        .field textarea:focus {
+            outline: none;
+            border-color: #6b1d2f;
+            background-color: #ffffff;
+        }
+
+        .btn-save {
+            align-self: flex-start;
+            padding: 10px 20px;
+            background-color: #6b1d2f;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-save:hover {
+            background-color: #4e1321;
+        }
+
+        .diary-book {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .diary-page {
+            background-color: #fffdf7;
+            border: 1px solid #e7e5e4;
+            border-left: 5px solid #6b1d2f;
+            border-radius: 10px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .diary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #d6d3d1;
+        }
+
+        .diary-date {
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 15px;
+        }
+
+        .diary-feeling {
+            font-size: 14px;
+            color: #1e293b;
+            line-height: 1.55;
+            white-space: pre-line;
+        }
+
+        .diary-notes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 8px;
+            font-size: 13px;
+            color: #475569;
+            background-color: #f8fafc;
+            padding: 10px 12px;
+            border-radius: 8px;
+        }
+
+        .badge-ok {
+            background-color: #dcfce7;
+            color: #166534;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .badge-warn {
+            background-color: #fef3c7;
+            color: #92400e;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .empty {
+            color: #64748b;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <div>
+                <h1>Mi Diario — Bitácora Personal</h1>
+                <p style="font-size: 13.5px; color: #64748b; margin-top: 4px;">
+                    Escribe cómo te sentiste sin la adicción, qué puedes mejorar y qué te ayudó hoy.
+                </p>
+            </div>
+            <div class="nav-actions">
+                <a href="{{ url_for('adicciones.listar_adicciones') }}" class="btn-back">&larr; Adicciones</a>
+                <a href="{{ url_for('adicciones.mis_metas') }}" class="btn-back">Mis metas</a>
+                <a href="{{ url_for('adicciones.recaidas') }}" class="btn-back">Recaídas</a>
+                <a href="{{ url_for('auth.logout') }}" class="btn-logout">Cerrar sesión</a>
+            </div>
+        </div>
+
+        {% with mensajes = get_flashed_messages() %}
+            {% if mensajes %}
+                {% for msg in mensajes %}
+                    <div class="alert">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h3>Escribir entrada de hoy</h3>
+
+            {% if metas_usuario %}
+                <form action="{{ url_for('adicciones.registros_diarios') }}" method="POST" class="form-grid">
+                    <div class="field">
+                        <label for="id_meta">Meta / Adicción</label>
+                        <select id="id_meta" name="id_meta" required>
+                            <option value="">-- Selecciona una --</option>
+                            {% for m in metas_usuario %}
+                                <option value="{{ m['idmetas_del_usuario'] }}">
+                                    {{ m['nombre'] }} ({{ m['categoria'] }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="consumo_evitado">¿Evitaste el consumo hoy?</label>
+                        <select id="consumo_evitado" name="consumo_evitado">
+                            <option value="1">Sí, día limpio</option>
+                            <option value="0">No, hubo consumo</option>
+                        </select>
+                    </div>
+
+                    <div class="field field--full">
+                        <label for="como_se_sintio">¿Cómo te sentiste hoy sin la adicción?</label>
+                        <textarea id="como_se_sintio" name="como_se_sintio" required
+                                  placeholder="Escribe aquí cómo estuvo tu día, tus emociones o momentos difíciles..."></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="que_mejorar">¿Qué puedes mejorar?</label>
+                        <input type="text" id="que_mejorar" name="que_mejorar"
+                               placeholder="Ej. Dormir mejor, evitar distracciones">
+                    </div>
+
+                    <div class="field">
+                        <label for="estrategia_ayuda">¿Qué te ayudó hoy?</label>
+                        <input type="text" id="estrategia_ayuda" name="estrategia_ayuda"
+                               placeholder="Ej. Caminar, música, hablar con alguien">
+                    </div>
+
+                    <div class="field--full">
+                        <button type="submit" class="btn-save">Guardar en mi diario</button>
+                    </div>
+                </form>
+            {% else %}
+                <p class="empty">Primero registra una adicción para empezar tu diario.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>Páginas de mi bitácora</h3>
+            {% if bitacora %}
+                <div class="diary-book">
+                    {% for b in bitacora %}
+                        <article class="diary-page">
+                            <div class="diary-header">
+                                <div>
+                                    <span class="diary-date">{{ b['fecha'] }}</span>
+                                    <span style="color: #475569; font-size: 13.5px;">
+                                        — <strong>{{ b['nombre'] }}</strong> ({{ b['categoria'] }})
+                                    </span>
+                                </div>
+                                {% if b['consumo_evitado'] %}
+                                    <span class="badge-ok">Consumo evitado</span>
+                                {% else %}
+                                    <span class="badge-warn">Sin evitar</span>
+                                {% endif %}
+                            </div>
+
+                            <p class="diary-feeling">
+                                {{ b['como_se_sintio'] or 'Sin reflexión escrita en este registro.' }}
+                            </p>
+
+                            {% if b['que_mejorar'] or b['estrategia_ayuda'] %}
+                                <div class="diary-notes">
+                                    <div><strong>Qué mejorar:</strong> {{ b['que_mejorar'] or '—' }}</div>
+                                    <div><strong>Qué ayudó:</strong> {{ b['estrategia_ayuda'] or '—' }}</div>
+                                </div>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty">Aún no hay entradas en tu diario.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

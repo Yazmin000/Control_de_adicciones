@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Recaídas</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background-image:
+                linear-gradient(rgba(15, 23, 42, 0.48), rgba(15, 23, 42, 0.48)),
+                url("{{ url_for('static', filename='img/img_recaidas_de_fondo.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #0f172a;
+            padding: 30px 20px 50px;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 18px 24px;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .topbar h1 {
+            font-size: 22px;
+            color: #0f172a;
+        }
+
+        .topbar p {
+            font-size: 13.5px;
+            color: #475569;
+            margin-top: 4px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-nav {
+            background-color: #6b1d2f;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-nav:hover {
+            background-color: #4e1321;
+        }
+
+        .btn-logout {
+            background-color: #ef4444;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-logout:hover {
+            background-color: #dc2626;
+        }
+
+        .alert {
+            background-color: rgba(254, 243, 199, 0.94);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            color: #92400e;
+            border: 1px solid #fde68a;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .card h3 {
+            font-size: 17px;
+            color: #0f172a;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            align-items: end;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .field select,
+        .field input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+            background-color: rgba(255, 255, 255, 0.94);
+            color: #0f172a;
+        }
+
+        .field select:focus,
+        .field input:focus {
+            outline: none;
+            border-color: #6b1d2f;
+        }
+
+        .btn-primary {
+            padding: 10px 20px;
+            background-color: #6b1d2f;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #4e1321;
+        }
+
+        /* Recuadro sin culpa y botón "Qué hacer" debajo */
+        .apoyo-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .recuadro-sin-culpa {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-left: 5px solid #6b1d2f;
+            border-radius: 14px;
+            padding: 20px 22px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+        }
+
+        .recuadro-tag {
+            display: inline-block;
+            background-color: rgba(107, 29, 47, 0.12);
+            color: #6b1d2f;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .recuadro-sin-culpa h2 {
+            font-size: 18px;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .recuadro-sin-culpa p {
+            font-size: 14.5px;
+            line-height: 1.55;
+            color: #334155;
+        }
+
+        .btn-que-hacer {
+            background-color: #6b1d2f;
+            color: #ffffff;
+            border: none;
+            border-radius: 9px;
+            padding: 11px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(107, 29, 47, 0.28);
+            transition: background-color 0.2s, transform 0.15s;
+        }
+
+        .btn-que-hacer:hover {
+            background-color: #4e1321;
+            transform: translateY(-1px);
+        }
+
+        /* Panel desplegable "Qué hacer y cómo sentirte mejor" */
+        .guia-panel {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(107, 29, 47, 0.3);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .guia-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+
+        .guia-header h3 {
+            font-size: 18px;
+            color: #6b1d2f;
+        }
+
+        .guia-sub {
+            font-size: 13px;
+            color: #475569;
+            margin-top: 2px;
+        }
+
+        .btn-cerrar-guia {
+            background-color: transparent;
+            color: #6b1d2f;
+            border: 1px solid #6b1d2f;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .btn-cerrar-guia:hover {
+            background-color: #6b1d2f;
+            color: #ffffff;
+        }
+
+        .guia-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .guia-bloque {
+            background-color: rgba(255, 255, 255, 0.85);
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .guia-bloque h4 {
+            font-size: 15px;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .guia-bloque ul {
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 13.5px;
+            line-height: 1.45;
+            color: #334155;
+        }
+
+        .guia-bloque p {
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #334155;
+        }
+
+        .motivo-box {
+            background-color: rgba(107, 29, 47, 0.08);
+            border-left: 4px solid #6b1d2f;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 13.5px;
+            color: #0f172a;
+        }
+
+        .motivo-box span {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #6b1d2f;
+            margin-bottom: 3px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+            margin-bottom: 14px;
+        }
+
+        .history-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-item {
+            background-color: rgba(255, 255, 255, 0.88);
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #6b1d2f;
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .history-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-guia-mini {
+            background-color: rgba(107, 29, 47, 0.12);
+            color: #6b1d2f;
+            border: 1px solid rgba(107, 29, 47, 0.35);
+            border-radius: 8px;
+            padding: 5px 11px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .btn-guia-mini:hover {
+            background-color: #6b1d2f;
+            color: #ffffff;
+        }
+
+        .badge {
+            background-color: #f3e8eb;
+            color: #6b1d2f;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .empty {
+            color: #475569;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    {% set ultima_recaida = historial[0] if historial else None %}
+    {% set acabo_de_registrar = (request.method == 'POST') or (ultima_recaida is not none) %}
+
+    <div class="container">
+        <div class="topbar">
+            <div>
+                <h1>Registro de Recaídas</h1>
+                <p>Registra las recaídas para dar seguimiento y ajustar tu plan de avance sin culpa.</p>
+            </div>
+            <div class="nav-actions">
+                <a href="{{ url_for('adicciones.listar_adicciones') }}" class="btn-nav">&larr; Adicciones</a>
+                <a href="{{ url_for('adicciones.mis_metas') }}" class="btn-nav">Mis metas</a>
+                <a href="{{ url_for('adicciones.registros_diarios') }}" class="btn-nav">Bitácora</a>
+                <a href="{{ url_for('auth.logout') }}" class="btn-logout">Cerrar sesión</a>
+            </div>
+        </div>
+
+        {% with mensajes = get_flashed_messages() %}
+            {% if mensajes %}
+                {% for msg in mensajes %}
+                    <div class="alert">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Recuadro de mensaje sin culpa + botón "Qué hacer" justo debajo -->
+        {% if acabo_de_registrar %}
+        {% set adiccion_ref = ultima_recaida['nombre'] if ultima_recaida else '' %}
+        <div class="apoyo-wrapper" id="bloque-apoyo-recaida">
+            <div class="recuadro-sin-culpa">
+                <span class="recuadro-tag">Sin culpa · Paso a paso</span>
+                <h2 id="titulo-sin-culpa">Este tropiezo no borra tu avance</h2>
+                <p id="mensaje-sin-culpa">
+                    Haber tenido una recaída hoy no anula los días en los que te cuidaste ni te regresa a cero.
+                    Es un momento difícil dentro de un proceso real; frenar aquí y tratarte con respeto ya cuenta.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                id="btn-que-hacer"
+                class="btn-que-hacer"
+                onclick="abrirGuiaRecaida('{{ adiccion_ref|e }}', true)"
+            >
+                Qué hacer
+            </button>
+
+            <!-- Lugar / guía de "Qué hacer y cómo sentirte mejor" -->
+            <div id="panel-que-hacer" class="guia-panel" style="display: none;">
+                <div class="guia-header">
+                    <div>
+                        <h3 id="guia-titulo">Qué hacer y cómo sentirte mejor</h3>
+                        <p id="guia-subtitulo" class="guia-sub">
+                            Guía de apoyo para los primeros 15 minutos, el resto del día y la calma sin culpa.
+                        </p>
+                    </div>
+                    <button type="button" class="btn-cerrar-guia" onclick="cerrarGuiaRecaida()">Ocultar guía</button>
+                </div>
+
+                {% if motivo_inicio %}
+                <div class="motivo-box">
+                    <span>Tu motivo inicial por el que decidiste dejarlo:</span>
+                    <p>"{{ motivo_inicio }}"</p>
+                </div>
+                {% endif %}
+
+                <div class="guia-grid">
+                    <div class="guia-bloque">
+                        <h4>Primeros 15 minutos</h4>
+                        <ul id="lista-15-min"></ul>
+                    </div>
+
+                    <div class="guia-bloque">
+                        <h4>Después de los 15 min y resto del día</h4>
+                        <ul id="lista-resto-dia"></ul>
+                    </div>
+
+                    <div class="guia-bloque">
+                        <h4>Cómo sentirte mejor sin culpa</h4>
+                        <p id="texto-sentirse-mejor"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <h3>Registrar una recaída</h3>
+            {% if metas_usuario %}
+                <form action="{{ url_for('adicciones.recaidas') }}" method="POST" class="form-grid" id="form-recaida">
+                    <div class="field">
+                        <label for="id_meta">Adicción / Meta</label>
+                        <select id="id_meta" name="id_meta" required>
+                            <option value="">-- Selecciona una --</option>
+                            {% for m in metas_usuario %}
+                                <option value="{{ m['idmetas_del_usuario'] }}" data-nombre="{{ m['nombre'] }}">
+                                    {{ m['nombre'] }} ({{ m['categoria'] }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="fecha_hora">Fecha y hora (opcional)</label>
+                        <input type="datetime-local" id="fecha_hora" name="fecha_hora">
+                    </div>
+
+                    <div>
+                        <button type="submit" class="btn-primary">Guardar recaída</button>
+                    </div>
+                </form>
+            {% else %}
+                <p class="empty">Primero registra una adicción para poder registrar recaídas.</p>
+            {% endif %}
+        </div>
+
+        <h2 class="section-title">Historial de recaídas</h2>
+        <div class="card">
+            {% if historial %}
+                <ul class="history-list">
+                    {% for h in historial %}
+                        <li class="history-item">
+                            <div>
+                                <strong>{{ h['nombre'] }}</strong>
+                                <span style="color: #64748b; font-size: 13px;">({{ h['categoria'] }})</span>
+                                <p style="font-size: 13.5px; color: #334155; margin-top: 4px;">
+                                    Fecha: <strong>{{ h['fecha_hora'] }}</strong>
+                                    {% if h['estado'] %}
+                                        · Meta: <span>{{ h['estado'] }}</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="history-actions">
+                                <button
+                                    type="button"
+                                    class="btn-guia-mini"
+                                    onclick="abrirGuiaRecaida('{{ h['nombre']|e }}', true)"
+                                >
+                                    Qué hacer
+                                </button>
+                                <span class="badge">Registrada</span>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty">No tienes recaídas registradas hasta ahora.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+    const BASE_GENERAL_RECAIDA = {
+        tituloSinCulpa: "Este tropiezo no borra tu avance",
+        mensajeSinCulpa: "Haber tenido una recaída hoy no borra los días en los que te cuidaste ni echa a perder tu avance. Es un tropiezo dentro del proceso, no empezar desde cero ni un motivo para castigarte; lo importante es frenar aquí y decidir cómo seguir desde este momento, sin culpa.",
+        subtitulo: "Base general sin culpa · Primeros 15 minutos, resto del día y calma",
+        quinceMin: [
+            "Corta el impulso inmediato ahí mismo y aléjate del estímulo, objeto, pantalla, lugar o dinámica que lo originó.",
+            "Cambia de espacio o de postura física (salir a otro cuarto, tomar agua, lavarte la cara o estirar unos minutos) para romper la inercia.",
+            "Haz respiraciones lentas y pausadas para bajar la tensión o el golpe emocional del momento.",
+            "Evita tomar decisiones impulsivas o castigarte en caliente; primero estabilízate."
+        ],
+        restoDia: [
+            "Identifica qué pasó justo antes (estrés, cansancio, aburrimiento, ansiedad, soledad o un disparador concreto) con calma y sin reproches.",
+            "Reconecta con tu motivo inicial por el que decidiste dejar esa adicción como una guía hacia adelante, no como un látigo.",
+            "Haz una acción sencilla que sume al resto de tu día y retoma tus pendientes sin dar la jornada por perdida.",
+            "Registra lo ocurrido con honestidad para tener claridad en tu seguimiento."
+        ],
+        sentirseMejor: "Suelta la lógica del todo o nada ('ya fallé, da igual'): detenerte ahora y cuidarte ya es parte del avance. Valida el esfuerzo que ya hiciste y trátate con respeto para poder seguir adelante con mayor claridad."
+    };
+
+    const GUIAS_ESPECIFICAS = {
+        "tabaco": {
+            tituloSinCulpa: "Fumar hoy no borra tu proceso con el tabaco",
+            mensajeSinCulpa: "Fumar un cigarro hoy no borra los días que llevas intentando dejarlo ni anula lo que ya has avanzado. Un tropiezo con el tabaco es parte del proceso de cambiar un hábito muy arraigado; lo importante es qué haces a partir de este momento, sin castigarte.",
+            subtitulo: "Enfoque específico · Tabaco",
+            quinceMin: [
+                "Corta el ciclo ahí mismo: no encendas otro cigarro por inercia ni por culpa ('ya que cayó uno, fumo otro').",
+                "Sal del espacio o de la pausa de fumar: regresa a un lugar donde no suelas fumar o cambia de actividad de inmediato.",
+                "Limpia la sensación física y cambia el gesto: lávate las manos y la cara para quitar el olor, toma agua fría o mastica chicle/menta sin azúcar.",
+                "Respira despacio un par de minutos para que baje la tensión del momento sin juzgarte."
+            ],
+            restoDia: [
+                "Identifica el detonante con calma: pregúntate qué pasó justo antes (estrés, aburrimiento, café, pausa del día o mal humor).",
+                "Reemplaza el momento, no solo el cigarro: si el impulso llegó en una pausa o tras comer, busca una alternativa corta (caminar, escuchar música, estirar).",
+                "Vuelve a tu motivo inicial —respiración, energía, dinero, salud o independencia— como impulso hacia adelante, no como reproche.",
+                "Sigue el resto del día con normalidad y retoma tus pendientes sin dar la jornada por perdida."
+            ],
+            sentirseMejor: "Culparte no quita las ganas ni arregla la recaída; al contrario, suele generar más tensión y más ganas de fumar. Mira los días en que sí lo evitaste y lo que estás aprendiendo de tus disparadores."
+        },
+        "alcohol": {
+            tituloSinCulpa: "Haber tomado hoy no echa a perder tu avance",
+            mensajeSinCulpa: "Haber tomado alcohol hoy no borra los días en los que te cuidaste ni echa a perder tu avance. Una recaída no te define ni te regresa a cero; lo que importa es frenar aquí y decidir cómo quieres seguir desde este momento, sin culpa.",
+            subtitulo: "Enfoque específico · Alcohol",
+            quinceMin: [
+                "Pon freno al siguiente trago ya: aléjate del vaso o bebida, no pidas otro y pon pausa al impulso inmediato.",
+                "Cambia de espacio o de ambiente: sal a tomar aire, ve a otro lugar o retírate del entorno que empuja a seguir.",
+                "Hidrata el cuerpo y baja el ritmo: toma un vaso grande de agua, lávate la cara y respira profundo unos minutos.",
+                "Evita tomar decisiones en caliente: no mandes mensajes ni hagas planes impulsivos en ese momento."
+            ],
+            restoDia: [
+                "Observa qué disparó las ganas: estrés, cansancio, soledad, presión social o ganas de desconectar, sin atacarte.",
+                "Cubre lo que el alcohol intentaba resolver con algo real hoy: comer bien, descansar, escuchar música o hablar con alguien de confianza.",
+                "Conecta con tu motivo inicial —bienestar físico, claridad mental, economía, relaciones o estabilidad— como brújula.",
+                "Cuida el cierre del día tomando agua, descansando bien y tratando el resto de la jornada con calma."
+            ],
+            sentirseMejor: "Suelta el 'ya qué': pensar que ya tomaste y da igual es lo que suele alargar el episodio; detenerte ahora ya es una victoria real."
+        },
+        "cafeína": {
+            tituloSinCulpa: "Un tropiezo con la cafeína no borra tu esfuerzo",
+            mensajeSinCulpa: "Haber tomado cafeína hoy no borra los días que llevas intentando reducirla o dejarla ni tira por la borda tu proceso. Es un hábito muy normalizado para intentar sostener el ritmo cuando hay cansancio o presión; lo importante es qué decides hacer desde este momento, sin castigarte.",
+            subtitulo: "Enfoque específico · Cafeína",
+            quinceMin: [
+                "Detén la siguiente dosis hoy: si ibas por otra taza, lata o pastilla con cafeína, frena ahí mismo.",
+                "Aléjate del vaso o del lugar donde preparas/compras y ve por agua natural o una infusión sin cafeína.",
+                "Revisa si tu cuerpo pide agua o descanso: toma un vaso de agua y haz respiraciones lentas.",
+                "Evita compensar el bajón o la culpa con más estímulos o exceso de azúcar en ese instante."
+            ],
+            restoDia: [
+                "Observa qué te llevó a buscar cafeína: falta de sueño, tareas pesadas, estrés, aburrimiento o costumbre al estudiar/trabajar.",
+                "Atiende el cansancio real: prioriza una pausa corta, comer algo equilibrado o bajar el ritmo en lo posible.",
+                "Reconecta con tu motivo inicial —dormir mejor, tener energía más estable o cuidar tu ansiedad— a tu favor.",
+                "Evita más cafeína el resto del día para proteger tu descanso nocturno y empezar mejor mañana."
+            ],
+            sentirseMejor: "Suelta el juicio por buscar energía cuando estás cansado o presionado; culparte solo suma tensión a un cuerpo ya exigido."
+        },
+        "cocaína": {
+            tituloSinCulpa: "Este momento no borra lo que has avanzado",
+            mensajeSinCulpa: "Haber consumido cocaína hoy no borra los días que llevas intentando dejarla ni te condena a empezar en cero. Una recaída es un tropiezo dentro de un proceso difícil; frenar aquí y mirar qué pasó sin castigarte ya cuenta.",
+            subtitulo: "Enfoque específico · Cocaína",
+            quinceMin: [
+                "Corta el consumo de inmediato y aléjate del lugar, de la sustancia o de las dinámicas que empujan a seguir.",
+                "Cambia de entorno: ve a un espacio seguro, tranquilo y distinto al de ese momento, lávate la cara y toma agua.",
+                "Baja la aceleración física y mental con respiraciones lentas y profundas, sin exigirte resolver nada en ese instante.",
+                "Evita tomar decisiones impulsivas o exponerte a situaciones de riesgo mientras pasa el golpe inicial."
+            ],
+            restoDia: [
+                "Identifica con calma qué detonó el impulso (estrés, presión, lugar, salida, bajón anímico o compañía) sin atacarte.",
+                "Busca un espacio de contención segura: descansar, estar en un lugar tranquilo o hablar con alguien de confianza.",
+                "Reconecta con tu motivo inicial —estabilidad, salud, libertad o lo que quieres construir— como dirección.",
+                "Cuida el resto del día con pasos pequeños y seguros, sin darlo por perdido."
+            ],
+            sentirseMejor: "El bajón emocional y la culpa suelen empujar a repetir el ciclo; tratarte con firmeza pero sin humillarte ayuda a que el malestar baje más rápido."
+        },
+        "vapeo / nicotina líquida": {
+            tituloSinCulpa: "Una calada hoy no borra tu proceso con el vapeo",
+            mensajeSinCulpa: "Dar caladas al vapeador hoy no anula lo que ya has avanzado ni significa que hayas perdido el control de todo. Es un hábito muy fácil de repetir por comodidad o costumbre; lo importante es qué haces ahora, sin culpa.",
+            subtitulo: "Enfoque específico · Vapeo / Nicotina Líquida",
+            quinceMin: [
+                "Deja el dispositivo a un lado o guárdalo lejos de tu alcance inmediato para romper el gesto automático de llevarlo a la boca.",
+                "Cambia de actividad o de lugar por unos minutos (caminar un poco, acomodar algo o cambiar de cuarto).",
+                "Toma agua fría, un dulce o chicle sin azúcar, o haz respiraciones pausadas para ocupar el momento sin volver a inhalar.",
+                "No sigas 'aprovechando' solo porque ya lo encendiste una vez."
+            ],
+            restoDia: [
+                "Revisa qué detonó el impulso: ¿aburrimiento, estrés, pantalla, estudio o tener el vapeador a la mano?",
+                "Haz más difícil el acceso fácil durante el resto del día, ya que la cercanía constante es un disparador clave.",
+                "Vuelve a tu motivo inicial —cuidar tus pulmones, energía, economía o independencia— sin usar la culpa como castigo.",
+                "Continúa con el resto de tu día con normalidad, enfocándote en lo que sí puedes hacer bien hoy."
+            ],
+            sentirseMejor: "Un tropiezo con el vapeo no borra los momentos en que elegiste no usarlo; cada pausa que retomas suma."
+        },
+        "benzodiacepinas": {
+            tituloSinCulpa: "Cuidarte hoy es lo más importante, sin culpa",
+            mensajeSinCulpa: "Haber tomado benzodiacepinas hoy no borra tus esfuerzos ni te define como un fracaso. Cuando se busca calma o descanso rápido es fácil tropezar; lo clave ahora es cuidarte y seguir adelante sin culpa.",
+            subtitulo: "Enfoque específico y de cuidado · Benzodiacepinas",
+            quinceMin: [
+                "Detén cualquier toma adicional y aléjate del frasco o blíster para no repetir dosis por ansiedad o frustración.",
+                "Ponte en un lugar seguro y tranquilo, evita manejar o tareas que requieran reflejos alertas, y no mezcles con alcohol u otras sustancias.",
+                "Respira despacio y busca un entorno calmo mientras pasa el malestar o la inquietud del momento.",
+                "Si notas síntomas físicos intensos, confusión o malestar que te preocupe, pide ayuda médica o de alguien cercano de inmediato."
+            ],
+            restoDia: [
+                "Observa qué detonó la toma: ansiedad, falta de sueño, saturación mental, preocupación o un mal momento emocional, sin juzgarte.",
+                "Si tienes receta o seguimiento médico, anota lo ocurrido para comentarlo con honestidad y ajustar el plan de forma segura, sin cambios bruscos por tu cuenta.",
+                "Reconecta con tu motivo inicial —cuidar tu salud, claridad o bienestar a largo plazo— como algo que te respalda.",
+                "Mantén el resto del día tranquilo y seguro, priorizando el descanso y el cuidado básico."
+            ],
+            sentirseMejor: "Juzgarte por buscar alivio solo aumenta la ansiedad; cuidarte con calma y responsabilidad es la mejor forma de avanzar."
+        },
+        "opioides": {
+            tituloSinCulpa: "Lo primero hoy es tu cuidado y tu calma, sin culpa",
+            mensajeSinCulpa: "Haber consumido opioides hoy no borra los días que llevas luchando por dejarlos ni te quita valor como persona. Una recaída es un momento duro dentro de un proceso complejo; detenerte aquí y cuidarte sin culpa es lo más importante.",
+            subtitulo: "Enfoque específico y de cuidado · Opioides",
+            quinceMin: [
+                "Frena ahí mismo y aléjate de la sustancia o del entorno donde ocurrió para no encadenar otra toma.",
+                "Busca un espacio seguro y no te aísles por completo si sientes malestar físico o emocional fuerte; mantente cerca de apoyo.",
+                "Evita mezclar con alcohol, sedantes u otros fármacos, y no tomes decisiones arriesgadas en ese momento.",
+                "Si hay señales de alarma física o intoxicación, busca atención médica urgente de inmediato."
+            ],
+            restoDia: [
+                "Revisa con calma qué estaba pasando antes (dolor físico, malestar emocional, estrés, cansancio o un detonante específico) sin culparte.",
+                "Apóyate en un profesional de salud, red de apoyo o programa de acompañamiento si cuentas con uno para manejar el proceso de forma segura.",
+                "Reconecta con tu motivo inicial —recuperar tu bienestar, estabilidad o autonomía— sin usar el reproche.",
+                "Toma el resto del día con suavidad, enfocándote en estar bien y a salvo."
+            ],
+            sentirseMejor: "La culpa pesada suele empujar a esconderse o a repetir el consumo; pedir ayuda o seguir registrando con honestidad es una forma real de cuidarte."
+        }
+    };
+
+    // Alias comunes por si llegan variaciones sin acentos o mayúsculas
+    const ALIAS_NOMBRES = {
+        "cafeina": "cafeína",
+        "vapeo": "vapeo / nicotina líquida",
+        "vapeo / nicotina liquida": "vapeo / nicotina líquida",
+        "cocaina": "cocaína"
+    };
+
+    function obtenerGuiaPorNombre(nombreAdiccion) {
+        if (!nombreAdiccion) return BASE_GENERAL_RECAIDA;
+        const limpio = nombreAdiccion.toLowerCase().trim();
+        const clave = ALIAS_NOMBRES[limpio] || limpio;
+        return GUIAS_ESPECIFICAS[clave] || BASE_GENERAL_RECAIDA;
+    }
+
+    function renderizarLista(ulElement, items) {
+        if (!ulElement) return;
+        ulElement.innerHTML = "";
+        items.forEach(texto => {
+            const li = document.createElement("li");
+            li.textContent = texto;
+            ulElement.appendChild(li);
+        });
+    }
+
+    function actualizarRecuadroYGuia(nombreAdiccion) {
+        const guia = obtenerGuiaPorNombre(nombreAdiccion);
+
+        const tituloSinCulpa = document.getElementById("titulo-sin-culpa");
+        const mensajeSinCulpa = document.getElementById("mensaje-sin-culpa");
+        const guiaTitulo = document.getElementById("guia-titulo");
+        const guiaSubtitulo = document.getElementById("guia-subtitulo");
+        const lista15 = document.getElementById("lista-15-min");
+        const listaResto = document.getElementById("lista-resto-dia");
+        const textoSentirseMejor = document.getElementById("texto-sentirse-mejor");
+
+        if (tituloSinCulpa) tituloSinCulpa.textContent = guia.tituloSinCulpa;
+        if (mensajeSinCulpa) mensajeSinCulpa.textContent = guia.mensajeSinCulpa;
+
+        if (guiaTitulo) {
+            guiaTitulo.textContent = nombreAdiccion
+                ? `Qué hacer y cómo sentirte mejor · ${nombreAdiccion}`
+                : "Qué hacer y cómo sentirte mejor";
+        }
+        if (guiaSubtitulo) guiaSubtitulo.textContent = guia.subtitulo;
+
+        renderizarLista(lista15, guia.quinceMin);
+        renderizarLista(listaResto, guia.restoDia);
+        if (textoSentirseMejor) textoSentirseMejor.textContent = guia.sentirseMejor;
+    }
+
+    function abrirGuiaRecaida(nombreAdiccion, hacerScroll) {
+        actualizarRecuadroYGuia(nombreAdiccion);
+        const panel = document.getElementById("panel-que-hacer");
+        if (panel) {
+            panel.style.display = "flex";
+            if (hacerScroll) {
+                panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+        }
+    }
+
+    function cerrarGuiaRecaida() {
+        const panel = document.getElementById("panel-que-hacer");
+        if (panel) panel.style.display = "none";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const selectMeta = document.getElementById("id_meta");
+        const nombreInicial = "{{ (ultima_recaida['nombre'] if ultima_recaida else '')|e }}";
+
+        if (selectMeta) {
+            selectMeta.addEventListener("change", () => {
+                const opcion = selectMeta.options[selectMeta.selectedIndex];
+                const nombreSel = opcion ? (opcion.getAttribute("data-nombre") || "") : "";
+                if (nombreSel) {
+                    actualizarRecuadroYGuia(nombreSel);
+                }
+            });
+        }
+
+        actualizarRecuadroYGuia(nombreInicial);
+    });
+    </script>
+</body>
+</html>

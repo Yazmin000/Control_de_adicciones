@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Adicciones</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background-image:
+                linear-gradient(rgba(15, 23, 42, 0.48), rgba(15, 23, 42, 0.48)),
+                url("{{ url_for('static', filename='img/img_catalogo_de_fondo.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #0f172a;
+            padding: 28px 20px 48px;
+        }
+
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .topbar {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 18px 22px;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .topbar h1 {
+            font-size: 22px;
+            color: #0f172a;
+        }
+
+        .topbar p {
+            font-size: 13.5px;
+            color: #475569;
+            margin-top: 2px;
+        }
+
+        .nav-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-nav {
+            background-color: #6b1d2f;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .btn-nav:hover {
+            background-color: #4e1321;
+        }
+
+        .btn-logout {
+            background-color: #ef4444;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .btn-logout:hover {
+            background-color: #dc2626;
+        }
+
+        /* Banner gratificante de días limpio */
+        .banner-limpio {
+            background-color: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-left: 5px solid #6b1d2f;
+            border-radius: 14px;
+            padding: 18px 22px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .banner-limpio-tag {
+            display: inline-block;
+            background-color: rgba(107, 29, 47, 0.12);
+            color: #6b1d2f;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+
+        .banner-limpio-texto h2 {
+            font-size: 18px;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .banner-limpio-texto p {
+            font-size: 13.5px;
+            color: #475569;
+        }
+
+        .banner-limpio-lado {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .banner-limpio-img {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1.5px solid rgba(107, 29, 47, 0.25);
+            background-color: rgba(255, 255, 255, 0.9);
+            flex-shrink: 0;
+        }
+
+        .banner-limpio-contador {
+            background-color: #6b1d2f;
+            color: #ffffff;
+            border-radius: 12px;
+            padding: 12px 18px;
+            text-align: center;
+            min-width: 115px;
+        }
+
+        .banner-limpio-contador strong {
+            display: block;
+            font-size: 24px;
+            line-height: 1.1;
+        }
+
+        .banner-limpio-contador span {
+            font-size: 12px;
+            opacity: 0.92;
+        }
+
+        .alert {
+            background-color: rgba(254, 243, 199, 0.94);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            color: #92400e;
+            border: 1px solid #fde68a;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .section-card {
+            background-color: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+        }
+
+        .section-header {
+            margin-bottom: 16px;
+        }
+
+        .section-header h2 {
+            font-size: 18px;
+            color: #0f172a;
+        }
+
+        .section-header p {
+            font-size: 13.5px;
+            color: #475569;
+            margin-top: 3px;
+        }
+
+        .catalogo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .adiccion-card {
+            background-color: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(203, 213, 225, 0.9);
+            border-radius: 12px;
+            padding: 14px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .adiccion-card:hover {
+            transform: translateY(-4px) scale(1.015);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
+            background-color: rgba(255, 255, 255, 0.96);
+        }
+
+        .adiccion-card.seleccionada {
+            border: 2px solid #6b1d2f;
+            background-color: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 12px 26px rgba(107, 29, 47, 0.24);
+        }
+
+        .adiccion-card.ya-registrada {
+            border-color: rgba(107, 29, 47, 0.45);
+        }
+
+        .adiccion-img-wrap {
+            width: 100%;
+            height: 128px;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: rgba(15, 23, 42, 0.08);
+        }
+
+        .adiccion-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.25s ease;
+        }
+
+        .adiccion-card:hover .adiccion-img {
+            transform: scale(1.04);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .adiccion-card h3 {
+            font-size: 16px;
+            color: #0f172a;
+        }
+
+        .badge-categoria {
+            background-color: rgba(107, 29, 47, 0.12);
+            color: #6b1d2f;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .descripcion-hover {
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.45;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.28s ease, opacity 0.25s ease, margin-top 0.25s ease;
+        }
+
+        .adiccion-card:hover .descripcion-hover,
+        .adiccion-card:focus-visible .descripcion-hover,
+        .adiccion-card.seleccionada .descripcion-hover {
+            max-height: 160px;
+            opacity: 1;
+            margin-top: 2px;
+        }
+
+        .card-footer-row {
+            margin-top: auto;
+            padding-top: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .estado-registrada {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b1d2f;
+        }
+
+        .btn-guinda {
+            background-color: #6b1d2f;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-guinda:hover {
+            background-color: #4e1321;
+        }
+
+        .btn-elegir {
+            padding: 7px 12px;
+            font-size: 12.5px;
+        }
+
+        .panel-registro {
+            margin-top: 20px;
+            background-color: rgba(255, 255, 255, 0.92);
+            border: 1.5px solid rgba(107, 29, 47, 0.35);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 24px rgba(107, 29, 47, 0.14);
+        }
+
+        .seleccion-activa-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background-color: rgba(107, 29, 47, 0.10);
+            border-left: 4px solid #6b1d2f;
+            margin-bottom: 14px;
+        }
+
+        .etiqueta-mini {
+            display: block;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        #nombre-adiccion-visible {
+            font-size: 16.5px;
+            color: #6b1d2f;
+        }
+
+        .categoria-pill {
+            font-size: 12px;
+            color: #334155;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-left: 6px;
+        }
+
+        .btn-cambiar {
+            background-color: transparent;
+            border: 1px solid #6b1d2f;
+            color: #6b1d2f;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .btn-cambiar:hover {
+            background-color: #6b1d2f;
+            color: #ffffff;
+        }
+
+        .tip-prevencion-box {
+            background-color: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(107, 29, 47, 0.28);
+            border-left: 4px solid #6b1d2f;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .tip-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tip-badge {
+            display: inline-block;
+            background-color: rgba(107, 29, 47, 0.12);
+            color: #6b1d2f;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .tip-titulo {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .tip-texto {
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #334155;
+        }
+
+        .form-registro {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .tiempo-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+            color: #0f172a;
+            background-color: rgba(255, 255, 255, 0.94);
+        }
+
+        .tiempo-row input {
+            flex: 1;
+        }
+
+        .tiempo-row select {
+            width: 130px;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            outline: none;
+            border-color: #6b1d2f;
+        }
+
+        .lista-simple {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 12px;
+        }
+
+        .item-box {
+            background-color: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(203, 213, 225, 0.85);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .item-box strong {
+            font-size: 15px;
+            color: #0f172a;
+        }
+
+        .item-box span {
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .vacio {
+            font-size: 13.5px;
+            color: #475569;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="topbar">
+            <div>
+                <h1>Catálogo de Adicciones</h1>
+                <p>Pasa el cursor para ver la descripción y haz clic en una opción para ver su consejo de prevención y registrar tu tiempo.</p>
+            </div>
+            <nav class="nav-actions">
+                <a href="{{ url_for('adicciones.mis_metas') }}" class="btn-nav">Mis metas</a>
+                <a href="{{ url_for('adicciones.registros_diarios') }}" class="btn-nav">Bitácora diaria</a>
+                <a href="{{ url_for('adicciones.recaidas') }}" class="btn-nav">Recaídas</a>
+                <a href="{{ url_for('auth.logout') }}" class="btn-logout">Cerrar sesión</a>
+            </nav>
+        </header>
+
+        {% set total_limpio = dias_limpio if (dias_limpio is defined and dias_limpio is not none) else 0 %}
+        <div class="banner-limpio">
+            <div class="banner-limpio-texto">
+                <span class="banner-limpio-tag">Tu avance</span>
+                <h2>Recuerda que llevas {{ total_limpio }} {{ 'día' if total_limpio == 1 else 'días' }} limpio</h2>
+                <p>Puedes seguir adelante. Cada día que sumas cuenta y tú puedes lograrlo.</p>
+            </div>
+            <div class="banner-limpio-lado">
+                <img
+                    src="{{ url_for('static', filename='img/badge_limpio.jpg') }}"
+                    alt="Icono de avance"
+                    class="banner-limpio-img"
+                >
+                <div class="banner-limpio-contador">
+                    <strong>{{ total_limpio }}</strong>
+                    <span>{{ 'día limpio' if total_limpio == 1 else 'días limpio' }}</span>
+                </div>
+            </div>
+        </div>
+
+        {% with mensajes = get_flashed_messages() %}
+            {% if mensajes %}
+                {% for msg in mensajes %}
+                    <div class="alert">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="section-card">
+            <div class="section-header">
+                <h2>Elige una adicción del catálogo</h2>
+                <p>Al seleccionar una tarjeta se mostrará un tip de prevención y el formulario para registrar tu tiempo ahí mismo.</p>
+            </div>
+
+            {% set num_img_por_nombre = {
+                'vapeo / nicotina líquida': 1,
+                'vapeo / nicotina liquida': 1,
+                'bebidas energéticas': 2,
+                'bebidas energeticas': 2,
+                'pantallas / internet': 3,
+                'dependencia emocional': 4,
+                'atracones': 5,
+                'azúcar y ultraprocesados': 6,
+                'azucar y ultraprocesados': 6,
+                'ejercicio excesivo': 7,
+                'trabajo / workaholism': 8,
+                'compras compulsivas': 9,
+                'videojuegos': 10,
+                'redes sociales': 11,
+                'juego / ludopatía': 12,
+                'juego / ludopatia': 12,
+                'benzodiacepinas': 13,
+                'fármacos sedantes': 14,
+                'farmacos sedantes': 14,
+                'opioides': 15,
+                'cafeína': 16,
+                'cafeina': 16,
+                'cocaína': 17,
+                'cocaina': 17,
+                'cannabis': 18,
+                'tabaco': 19,
+                'alcohol': 20
+            } %}
+
+            <div class="catalogo-grid">
+                {% for adiccion in adicciones %}
+                {% set id_num = adiccion.idAdicción if adiccion.idAdicción is defined else (adiccion.idadiccion if adiccion.idadiccion is defined else adiccion.id) %}
+                {% set ya_esta = id_num in (ids_registrados or []) %}
+                {% set clave_nombre = (adiccion.nombre or '')|lower|trim %}
+                {% set num_archivo = num_img_por_nombre.get(clave_nombre, id_num) %}
+                {% set img_ruta = 'img/adicciones/adiccion_' ~ num_archivo ~ '.jpg' %}
+                <div
+                    class="adiccion-card {% if ya_esta %}ya-registrada{% endif %}"
+                    data-id="{{ id_num }}"
+                    data-nombre="{{ adiccion.nombre }}"
+                    data-categoria="{{ adiccion.categoria or '' }}"
+                    onclick="seleccionarAdiccion(this)"
+                    role="button"
+                    tabindex="0"
+                    onkeydown="if(event.key==='Enter' || event.key===' '){ event.preventDefault(); seleccionarAdiccion(this); }"
+                >
+                    <div class="adiccion-img-wrap">
+                        <img
+                            src="{{ url_for('static', filename=img_ruta) }}"
+                            alt="{{ adiccion.nombre }}"
+                            class="adiccion-img"
+                        >
+                    </div>
+
+                    <div class="card-top">
+                        <h3>{{ adiccion.nombre }}</h3>
+                        {% if adiccion.categoria %}
+                        <span class="badge-categoria">{{ adiccion.categoria }}</span>
+                        {% endif %}
+                    </div>
+
+                    <p class="descripcion-hover">{{ adiccion.descripcion or 'Sin descripción disponible.' }}</p>
+
+                    <div class="card-footer-row">
+                        {% if ya_esta %}
+                        <span class="estado-registrada">Ya registrada</span>
+                        {% else %}
+                        <span></span>
+                        {% endif %}
+                        <button type="button" class="btn-guinda btn-elegir">Elegir</button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Bloque desplegable ahí mismo en la página -->
+            <div id="panel-registro-adiccion" class="panel-registro" style="display: none;">
+                <div class="seleccion-activa-banner">
+                    <div>
+                        <span class="etiqueta-mini">Opción elegida:</span>
+                        <strong id="nombre-adiccion-visible">Ninguna</strong>
+                        <span id="categoria-adiccion-visible" class="categoria-pill" style="display: none;"></span>
+                    </div>
+                    <button type="button" class="btn-cambiar" onclick="ocultarPanelRegistro()">Cambiar selección</button>
+                </div>
+
+                <!-- Tip o consejo de prevención según la adicción elegida -->
+                <div id="tip-prevencion-box" class="tip-prevencion-box">
+                    <div class="tip-top-row">
+                        <span id="tip-etiqueta" class="tip-badge">Tip de prevención</span>
+                    </div>
+                    <h4 id="tip-titulo" class="tip-titulo">Prevención</h4>
+                    <p id="tip-texto" class="tip-texto"></p>
+                </div>
+
+                <form action="{{ url_for('adicciones.listar_adicciones') }}" method="POST" class="form-registro">
+                    <input type="hidden" id="id_adiccion" name="id_adiccion" required>
+
+                    <div class="field">
+                        <label for="tiempo_valor">¿Cuánto tiempo llevas con esta adicción?</label>
+                        <div class="tiempo-row">
+                            <input
+                                type="number"
+                                id="tiempo_valor"
+                                name="tiempo_valor"
+                                min="0"
+                                required
+                                placeholder="Ej. 15"
+                            >
+                            <select id="unidad_tiempo" name="unidad_tiempo">
+                                <option value="dias">Días</option>
+                                <option value="años">Años</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="btn-guinda">Guardar adicción y tiempo</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="section-card">
+            <div class="section-header">
+                <h2>Mis adicciones activas</h2>
+                <p>Seguimiento actual de las opciones que ya registraste.</p>
+            </div>
+
+            {% if mis_adicciones %}
+            <div class="lista-simple">
+                {% for item in mis_adicciones %}
+                <div class="item-box">
+                    <strong>{{ item.nombre }}</strong>
+                    <span>Tiempo transcurrido: {{ item.tiempo_texto }}</span>
+                    <span>Estado: {{ item.estado }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="vacio">Aún no tienes adicciones registradas. Haz clic en una tarjeta arriba para comenzar.</p>
+            {% endif %}
+        </section>
+
+        <section class="section-card">
+            <div class="section-header">
+                <h2>Registros recientes de bitácora</h2>
+                <p>Últimos avances guardados en tu diario.</p>
+            </div>
+
+            {% if registros_recientes %}
+            <div class="lista-simple">
+                {% for reg in registros_recientes %}
+                <div class="item-box">
+                    <strong>{{ reg.nombre }} ({{ reg.fecha }})</strong>
+                    <span>Consumo evitado: {{ 'Sí' if reg.consumo_evitado else 'No' }}</span>
+                    {% if reg.como_se_sintio %}
+                    <span>Ánimo: {{ reg.como_se_sintio }}</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="vacio">Todavía no hay entradas recientes en tu bitácora.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <script>
+    const TIP_PREVENCION_GENERAL = {
+        etiqueta: "Consejo de prevención · General",
+        titulo: "Anticipa tus disparadores antes de que llegue el impulso",
+        texto: "Identifica qué momentos, emociones, lugares o rutinas suelen encender las ganas (cansancio, estrés, aburrimiento, soledad o pantallas) y ten lista una alternativa rápida antes de que aparezca el impulso. Cambiar el entorno o la rutina en los primeros minutos reduce mucho el riesgo de caer."
+    };
+
+    const TIPS_PREVENCION_ESPECIFICOS = {
+        "tabaco": {
+            etiqueta: "Consejo de prevención · Tabaco",
+            titulo: "Rompe la rutina automática de fumar",
+            texto: "El tabaco suele ir pegado a momentos fijos como el café, después de comer, salir a la calle o hacer pausas. Cambia el lugar de tus descansos, evita tener cigarros o encendedor a la mano y prepara un plan distinto (agua fría, chicle sin azúcar o caminar unos minutos) para esos huecos del día."
+        },
+        "alcohol": {
+            etiqueta: "Consejo de prevención · Alcohol",
+            titulo: "Planea el entorno y ten salida fácil",
+            texto: "Antes de asistir a reuniones, fines de semana o momentos de tensión, decide de antemano si irás, cómo llegarás o te irás y qué bebida sin alcohol tendrás en mano. Evitar llegar con hambre, agotamiento o bajo mucha presión ayuda a no usar el alcohol para desconectar."
+        },
+        "cafeína": {
+            etiqueta: "Consejo de prevención · Cafeína",
+            titulo: "Cuida el sueño real y pon un horario límite",
+            texto: "Para prevenir el exceso de cafeína, identifica en qué horas sueles pedirla por cansancio o estudio, fija una hora límite al día para no afectar tu sueño y prioriza agua, comida equilibrada o pausas cortas. Dormir mejor reduce la necesidad de compensar con estimulantes."
+        },
+        "cocaína": {
+            etiqueta: "Consejo de prevención · Cocaína",
+            titulo: "Aléjate de lugares, dinámicas y compañías de riesgo",
+            texto: "La prevención más fuerte consiste en evitar espacios, horarios o personas asociadas al consumo, cortar el acceso a la sustancia y no depender de otras sustancias como el alcohol que bajan el freno. Ten a la mano un plan seguro y una persona de confianza para pedir apoyo cuando suba el impulso."
+        },
+        "vapeo": {
+            etiqueta: "Consejo de prevención · Vapeo",
+            titulo: "Elimina el acceso constante y cambia el gesto",
+            texto: "Como el vapeador suele usarse por costumbre o aburrimiento sin darte cuenta, guárdalo lejos de tu escritorio, cama o bolsillo y rompe el hábito de llevar algo a la boca con agua fría, caramelos o mentas sin azúcar. Detectar en qué momentos lo buscas te ayuda a frenar antes de inhalar."
+        },
+        "nicotina líquida": {
+            etiqueta: "Consejo de prevención · Nicotina líquida",
+            titulo: "Controla la disponibilidad y los momentos de costumbre",
+            texto: "Mantener el líquido o dispositivo a la vista facilita el consumo automático. Aléjalo de tus espacios de trabajo o descanso, identifica si lo usas ante el estrés o el aburrimiento y ten una alternativa física lista para cuando sientas el primer impulso."
+        },
+        "benzodiacepinas": {
+            etiqueta: "Consejo de prevención · Benzodiacepinas",
+            titulo: "Atiende la ansiedad de base y sigue pautas seguras",
+            texto: "Prevenir el uso no indicado o excesivo implica trabajar la ansiedad, el insomnio o la tensión con herramientas cotidianas y seguimiento médico responsable, sin ajustar dosis por tu cuenta ni mezclar con alcohol u otros sedantes. Si la inquietud sube, busca apoyo profesional o de confianza antes de recurrir al fármaco."
+        },
+        "opioides": {
+            etiqueta: "Consejo de prevención · Opioides",
+            titulo: "Prioriza el acompañamiento seguro y evita riesgos",
+            texto: "Para prevenir recaídas o consumos peligrosos, mantente cerca de tu red de apoyo o seguimiento médico, evita el aislamiento y no combines fármacos o sustancias sin supervisión. Identificar a tiempo el dolor físico o emocional que dispara las ganas permite pedir ayuda antes de que el impulso crezca."
+        }
+    };
+
+    const ALIAS_TIPS = {
+        "cafeina": "cafeína",
+        "vapeo / nicotina líquida": "vapeo",
+        "vapeo / nicotina liquida": "vapeo",
+        "cocaina": "cocaína"
+    };
+
+    function obtenerTipPrevencion(nombreAdiccion) {
+        if (!nombreAdiccion) return TIP_PREVENCION_GENERAL;
+        const limpio = nombreAdiccion.toLowerCase().trim();
+        const clave = ALIAS_TIPS[limpio] || limpio;
+        return TIPS_PREVENCION_ESPECIFICOS[clave] || TIP_PREVENCION_GENERAL;
+    }
+
+    function actualizarTipPrevencion(nombreAdiccion) {
+        const tip = obtenerTipPrevencion(nombreAdiccion);
+        const etiquetaEl = document.getElementById("tip-etiqueta");
+        const tituloEl = document.getElementById("tip-titulo");
+        const textoEl = document.getElementById("tip-texto");
+
+        if (etiquetaEl) etiquetaEl.textContent = tip.etiqueta;
+        if (tituloEl) tituloEl.textContent = tip.titulo;
+        if (textoEl) textoEl.textContent = tip.texto;
+    }
+
+    function seleccionarAdiccion(elemento) {
+        const id = elemento.getAttribute('data-id');
+        const nombre = elemento.getAttribute('data-nombre');
+        const categoria = elemento.getAttribute('data-categoria') || '';
+
+        const inputId = document.getElementById('id_adiccion');
+        const nombreVisible = document.getElementById('nombre-adiccion-visible');
+        const categoriaVisible = document.getElementById('categoria-adiccion-visible');
+        const panel = document.getElementById('panel-registro-adiccion');
+        const inputTiempo = document.getElementById('tiempo_valor');
+
+        if (inputId) inputId.value = id;
+        if (nombreVisible) nombreVisible.textContent = nombre;
+
+        if (categoriaVisible) {
+            if (categoria.trim()) {
+                categoriaVisible.textContent = categoria;
+                categoriaVisible.style.display = 'inline-block';
+            } else {
+                categoriaVisible.textContent = '';
+                categoriaVisible.style.display = 'none';
+            }
+        }
+
+        actualizarTipPrevencion(nombre);
+
+        document.querySelectorAll('.adiccion-card').forEach(card => {
+            card.classList.remove('seleccionada');
+        });
+        elemento.classList.add('seleccionada');
+
+        if (panel) {
+            panel.style.display = 'block';
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        if (inputTiempo) {
+            setTimeout(() => inputTiempo.focus(), 200);
+        }
+    }
+
+    function ocultarPanelRegistro() {
+        const panel = document.getElementById('panel-registro-adiccion');
+        const inputId = document.getElementById('id_adiccion');
+        if (panel) panel.style.display = 'none';
+        if (inputId) inputId.value = '';
+        document.querySelectorAll('.adiccion-card').forEach(card => {
+            card.classList.remove('seleccionada');
+        });
+    }
+    </script>
+</body>
+</html>
